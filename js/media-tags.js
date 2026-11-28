@@ -116,6 +116,12 @@
       })
       .catch(function () {
         return { tagColumn: false, reason: 'query-failed' };
+      })
+      .then(function (result) {
+        if (result.reason === 'query-failed' && supportCache && supportCache.get(sb) === p) {
+          supportCache.delete(sb);
+        }
+        return result;
       });
     if (supportCache) supportCache.set(sb, p);
     return p;
