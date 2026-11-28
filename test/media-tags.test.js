@@ -116,3 +116,24 @@ test('filterByTag matches resolved tags case-insensitively', () => {
   assert.equal(T.filterByTag(rows, '', withCol).length, 3, 'empty tag matches all');
   assert.equal(T.filterByTag(rows, 'General', withCol).length, 0);
 });
+
+test('detectTagSupport retries transient failures and shares in-flight requests', async () => {
+  T.resetSupportCache();
+  let calls = 0;
+  const sb = mockClient(() => ++calls === 1 ? { error: { message: 'JWT expired' } } : { data: [] });
+  const first = T.detectTagSupport(sb);
+  assert.equal(T.detectTagSupport(sb), first);
+  assert.equal((await first).reason, 'query-failed');
+  assert.equal((await T.detectTagSupport(sb)).reason, 'ok');
+  assert.equal((await T.detectTagSupport(sb)).reason, 'ok');
+  assert.equal(calls, 2);
+});
+
+test('detectTagSupport caches confirmed missing column', async () => {
+  T.resetSupportCache();
+  let calls = 0;
+  const sb = mockClient(() => { calls++; return { error: { code: '42703' } }; });
+  assert.equal((await T.detectTagSupport(sb)).reason, 'missing-column');
+  assert.equal((await T.detectTagSupport(sb)).reason, 'missing-column');
+  assert.equal(calls, 1);
+});
