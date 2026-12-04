@@ -16,7 +16,8 @@ was paused in Oct 2026); the linked satellite apps that still point at
 
 - `index.html`: Business Hub. Home view with live job stats (skeleton
   loaders, last-synced timestamp, refresh, error state with retry), quick
-  actions (call, email, new quote, new job), and app cards with per-app
+  actions (call, email, new quote, new job, Media Vault, and Call Console), a
+  services list, and app cards with per-app
   link-health status dots (reachable / unreachable / unknown). Health is
   re-checked every 5 minutes; results are cached in localStorage so offline
   opens show the last known state with its age, and a failing primary URL is
